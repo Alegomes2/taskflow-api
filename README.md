@@ -40,8 +40,14 @@ taskflow-api/
 │   └── task.js
 ├── middleware/
 │   └── auth.js
+├── app.js
 ├── index.js
 ├── package.json
+├── tests/
+│   ├── auth.middleware.test.js
+│   ├── auth.routes.test.js
+│   ├── models.test.js
+│   └── tasks.routes.test.js
 ├── .env
 ├── .gitignore
 ```
@@ -85,6 +91,29 @@ Servidor rodando em:
 ```
 http://localhost:3000
 ```
+
+---
+
+## 🧪 Testes
+
+Testes automatizados com [Vitest](https://vitest.dev/) + [Supertest](https://github.com/ladjs/supertest), sem precisar de MongoDB real: os models do Mongoose são mockados nas rotas, o JWT é validado com um segredo de teste e a validação dos schemas é testada direto no Mongoose.
+
+```bash
+# Instalar dependências (inclui as de teste)
+npm install
+
+# Rodar os testes
+npm test
+```
+
+O que é coberto:
+
+* `middleware/auth.js` — token ausente, formato inválido, token inválido, token de outro segredo e token válido.
+* `routes/auth.js` — registro com e-mail duplicado, registro com senha criptografada, login com e-mail inexistente/senha errada e login com token JWT válido.
+* `routes/task.js` — proteção das rotas sem token, listagem filtrada pelo usuário do token e criação de tarefa vinculada ao usuário.
+* `models/Task.js` e `models/User.js` — campos obrigatórios (`title`, `user`) e valores padrão (`completed`, `favorite`).
+
+> ⚠️ Os testes não cobrem persistência real no MongoDB nem a conexão (`index.js`): para isso seria preciso um banco de testes (ex.: `mongodb-memory-server`).
 
 ---
 
