@@ -1,9 +1,12 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import jwt from "jsonwebtoken";
 import authMiddleware from "../middleware/auth.js";
 
 const JWT_SECRET = "segredo-de-teste";
 process.env.JWT_SECRET = JWT_SECRET;
+
+// Silencia o console.error do middleware no caminho de token inválido
+vi.spyOn(console, "error").mockImplementation(() => {});
 
 function mockRes() {
   const res = {};
@@ -13,11 +16,6 @@ function mockRes() {
 }
 
 describe("middleware/auth", () => {
-  beforeEach(() => {
-    // Silencia o console.error do middleware no caminho de token inválido
-    vi.spyOn(console, "error").mockImplementation(() => {});
-  });
-
   it("rejeita requisição sem header Authorization (401)", () => {
     const req = { headers: {} };
     const res = mockRes();
