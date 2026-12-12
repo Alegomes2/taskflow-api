@@ -16,6 +16,9 @@ import User from "../models/User.js";
 const JWT_SECRET = "segredo-de-teste";
 process.env.JWT_SECRET = JWT_SECRET;
 
+// Silencia o console.error das rotas no caminho de erro 500
+vi.spyOn(console, "error").mockImplementation(() => {});
+
 function mockUserInstance() {
   // Simula `new User(dados)` com save() em memória
   User.mockImplementation(function (payload) {
@@ -28,7 +31,6 @@ function mockUserInstance() {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 describe("POST /api/auth/register", () => {
