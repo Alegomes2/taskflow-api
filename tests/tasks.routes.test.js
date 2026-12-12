@@ -17,6 +17,9 @@ import Task from "../models/Task.js";
 const JWT_SECRET = "segredo-de-teste";
 process.env.JWT_SECRET = JWT_SECRET;
 
+// Silencia o console.error das rotas no caminho de erro 500
+vi.spyOn(console, "error").mockImplementation(() => {});
+
 const USER_ID = "507f1f77bcf86cd799439011";
 
 function authHeader() {
@@ -38,7 +41,6 @@ function mockTaskInstance(overrides = {}) {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  vi.spyOn(console, "error").mockImplementation(() => {});
 });
 
 describe("GET /api/tasks", () => {
