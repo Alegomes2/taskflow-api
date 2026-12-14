@@ -97,17 +97,17 @@ describe("POST /api/tasks", () => {
     });
   });
 
-  it("sem título, falha ao salvar e retorna 500", async () => {
-    mockTaskInstance({
-      saveError: new Error("Task validation failed: title: Path `title` is required."),
-    });
+  it("sem título, rejeita com 400 (validação antes do save)", async () => {
+    mockTaskInstance();
 
     const res = await request(app)
       .post("/api/tasks")
       .set("Authorization", authHeader())
       .send({ description: "sem título" });
 
-    expect(res.status).toBe(500);
-    expect(res.body).toEqual({ error: "Erro ao criar tarefa" });
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "Título é obrigatório" });
+    // A validação acontece antes de criar o model: nada é salvo
+    expect(Task.mock.calls).toHaveLength(0);
   });
 });

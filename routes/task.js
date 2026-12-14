@@ -12,6 +12,12 @@ router.post("/", authMiddleware, async (req, res) => {
   try {
     const { title, description } = req.body;
 
+    // O model exige title, mas sem essa validação a falha só aparecia
+    // no save() e virava 500. Valida antes e retorna 400.
+    if (typeof title !== "string" || !title.trim()) {
+      return res.status(400).json({ error: "Título é obrigatório" });
+    }
+
     const task = new Task({
       title,
       description,
