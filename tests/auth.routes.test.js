@@ -63,16 +63,54 @@ describe("POST /api/auth/register", () => {
     expect(savedPassword.startsWith("$2")).toBe(true);
   });
 
-  it("sem senha, falha com erro 500 (não há validação de payload)", async () => {
-    User.findOne.mockResolvedValue(null);
-    mockUserInstance();
-
+  it("sem senha, rejeita com 400 (validação de payload)", async () => {
     const res = await request(app)
       .post("/api/auth/register")
       .send({ name: "Alexandre", email: "alexandre@email.com" });
 
-    expect(res.status).toBe(500);
-    expect(res.body).toEqual({ error: "Erro no servidor" });
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "A senha deve ter no mínimo 6 caracteres" });
+    expect(User.findOne).not.toHaveBeenCalled();
+  });
+
+  it("com senha menor que 6 caracteres, rejeita com 400", async () => {
+    const res = await request(app)
+      .post("/api/auth/register")
+      .send({ name: "Alexandre", email: "alexandre@email.com", password: "12345" });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "A senha deve ter no mínimo 6 caracteres" });
+    expect(User.findOne).not.toHaveBeenCalled();
+  });
+
+  it("sem e-mail, rejeita com 400", async () => {
+    const res = await request(app)
+      .post("/api/auth/register")
+      .send({ name: "Alexandre", password: "senha123" });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "Informe um e-mail válido" });
+    expect(User.findOne).not.toHaveBeenCalled();
+  });
+
+  it("com e-mail inválido, rejeita com 400", async () => {
+    const res = await request(app)
+      .post("/api/auth/register")
+      .send({ name: "Alexandre", email: "nao-e-email", password: "senha123" });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "Informe um e-mail válido" });
+    expect(User.findOne).not.toHaveBeenCalled();
+  });
+
+  it("sem nome, rejeita com 400", async () => {
+    const res = await request(app)
+      .post("/api/auth/register")
+      .send({ email: "alexandre@email.com", password: "senha123" });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "Nome é obrigatório" });
+    expect(User.findOne).not.toHaveBeenCalled();
   });
 });
 
@@ -102,6 +140,16 @@ describe("POST /api/auth/login", () => {
 
     expect(res.status).toBe(400);
     expect(res.body).toEqual({ error: "Senha inválida" });
+  });
+
+  it("sem senha, rejeita com 400 (não chega ao bcrypt)", async () => {
+    const res = await request(app)
+      .post("/api/auth/login")
+      .send({ email: "alexandre@email.com" });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toEqual({ error: "E-mail e senha são obrigatórios" });
+    expect(User.findOne).not.toHaveBeenCalled();
   });
 
   it("retorna token JWT válido com o id do usuário (200)", async () => {
